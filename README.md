@@ -27,6 +27,45 @@ This version adds support for FDET-based AFM simulation workflows, including:
 - Slab-periodic FDET support with external point charges.
 - Stampede3-oriented build configuration updates.
 
+## Update 2026-12-06
+
+The package is now the current development source (the tree behind the
+PARSEC-Edge desktop app and the Stampede3 build). Every change to the PARSEC 1.5
+source is documented, with the reason, what changed and the test result, in the
+new file `parsec_1.5/SOURCE_CHANGES.md` (entries 1-21). Main additions since
+2026-10-21:
+
+- Tip sphere: the frozen sample outside the tip sphere now enters through its
+  far field, with multipoles up to l = 32 for the Hartree boundary values
+  (entries 10, 11).
+- New non-additive kinetic functional `kinetic_energy_functional smp` (12).
+- Pauli repulsion by projection onto the frozen sample orbitals
+  (`fdet_projection`, 13), also in the orthogonalized pseudo-orbital (PK) form
+  (`fdet_projection_pk`, 16); sample atoms can carry their non-local
+  pseudopotential inside the tip sphere (`fdet_sample_types`, 15), also on slab
+  spots (18).
+- Tkatchenko-Scheffler dispersion: `correlation_type wb` accepted and per-atom
+  TS data printed (9), slab boundary conditions (19), and a bug fix (21): the
+  Hirshfeld weights were summed over MPI ranks, which corrupted atom 1's volume
+  in every run on more than one rank (the same line is in the original PARSEC
+  1.5), and they were not rebuilt after atom moves (manual moves, relaxation,
+  MD). Both are fixed.
+- `move_rho_atom_update`: start density after an atom move from the atomic
+  superposition difference, fewer SCF steps in full-DFT tip scans (20).
+- Fourier filtering for cluster runs and `local_filter_only` (5, 6), spline of
+  the atomic density in the local force (7), `cubic_spline` true by default (2),
+  double-grid fixes (3, 4), `restart_run` closes `parsec.dat` (17), smaller
+  fixes (1, 8, 14).
+- Build configurations for Stampede3 (`make.stampede3_skx_intel`, Intel ifx +
+  Intel MPI) and Windows (`make.windows_ucrt`, MSYS2 UCRT64).
+
+Experimental options are off by default; with them off, results are those of
+the earlier versions. Checked on 2026-12-05: the tree compiles on Windows
+(MSYS2 UCRT64, gfortran 16.2) and on Stampede3 (Intel 2024.0, Intel MPI); the
+Windows build reproduces test_suite TierI/0d_H2 (-2.2849117534 Ry, the
+reference), and the Stampede3 build ran the TS test runs of entry 21. Build
+objects and executables are no longer included in the archive.
+
 ## Update 2026-10-21
 
 The package matches the source archive of 2026-10-21 on
