@@ -39,6 +39,9 @@ new file `parsec_1.5/SOURCE_CHANGES.md` (entries 1-21). Main additions since
   far field, with multipoles up to l = 32 for the Hartree boundary values
   (entries 10, 11).
 - New non-additive kinetic functional `kinetic_energy_functional smp` (12).
+  Experimental option: in our tests (H2 and CH4 through a graphene pore) it
+  did not improve on `pb`, and the CH4 case did not converge, so it is not
+  recommended for production runs.
 - Pauli repulsion by projection onto the frozen sample orbitals
   (`fdet_projection`, 13), also in the orthogonalized pseudo-orbital (PK) form
   (`fdet_projection_pk`, 16); sample atoms can carry their non-local
