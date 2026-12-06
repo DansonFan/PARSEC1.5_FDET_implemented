@@ -63,7 +63,10 @@ new file `parsec_1.5/SOURCE_CHANGES.md` (entries 1-21). Main additions since
   Intel MPI) and Windows (`make.windows_ucrt`, MSYS2 UCRT64).
 
 Experimental options are off by default; with them off, results are those of
-the earlier versions. Checked on 2026-12-05: the tree compiles on Windows
+the earlier versions, except for runs with `van_der_waals true`: the fix of
+entry 21 changes the TS energies and forces of every run on more than one MPI
+rank and of every run in which atoms move, so such results from earlier
+versions should be recomputed. Checked on 2026-12-05: the tree compiles on Windows
 (MSYS2 UCRT64, gfortran 16.2) and on Stampede3 (Intel 2024.0, Intel MPI); the
 Windows build reproduces test_suite TierI/0d_H2 (-2.2849117534 Ry, the
 reference), and the Stampede3 build ran the TS test runs of entry 21. Build
