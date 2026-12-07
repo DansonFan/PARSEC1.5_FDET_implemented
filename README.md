@@ -27,12 +27,36 @@ This version adds support for FDET-based AFM simulation workflows, including:
 - Slab-periodic FDET support with external point charges.
 - Stampede3-oriented build configuration updates.
 
+## Update 2026-12-07
+
+- Cube files of skewed cells (entry 22 in `parsec_1.5/SOURCE_CHANGES.md`):
+  `output_grid_data` wrote the cube origin in grid coordinates, i.e.
+  (shift + n_min) * step along each normalized lattice vector. For a cluster or an
+  orthogonal cell this is the Cartesian origin. For a skewed cell, such as a
+  hexagonal slab or an fcc primitive cell, it is not, and programs that read the
+  cube (VESTA, Henkelman's bader) placed the grid up to half a cell beside the
+  atoms. In a Cu(111) 2x2 slab the shift was 2.5 bohr, and the Bader charges were
+  wrong. The origin is now written in Cartesian coordinates, and the first line of
+  the cube reads "Cubefile created from PARSEC calculation (Cartesian origin)".
+  The calculation itself is unchanged.
+- Bader results from cubes of skewed cells written by earlier versions should be
+  recomputed, or the origin corrected first: the Cartesian origin is
+  sum_i (o_i / |a_i|) a_i, where o is the written origin and a_i are the cell
+  axes. Clusters and orthogonal cells are not affected.
+- Checked on 2026-12-07 on an H2 cluster, a hexagonal h-BN slab and an fcc Cu
+  primitive cell, on Windows (gfortran 16.2) and Stampede3 (Intel 2024.0):
+  - Energies and data values are identical to the previous build.
+  - The density now sits on the atoms (0.02 bohr instead of 1.2-1.7 bohr).
+  - Henkelman's bader on the new cubes gives the same charges as the corrected
+    old ones.
+  - test_suite TierI/0d_H2 still gives -2.2849117534 Ry.
+
 ## Update 2026-12-06
 
 The package is now the current development source (the tree behind the
 PARSEC-Edge desktop app and the Stampede3 build). Every change to the PARSEC 1.5
 source is documented, with the reason, what changed and the test result, in the
-new file `parsec_1.5/SOURCE_CHANGES.md` (entries 1-21). Main additions since
+new file `parsec_1.5/SOURCE_CHANGES.md` (entries 1-21; entry 22 on 2026-12-07). Main additions since
 2026-10-21:
 
 - Tip sphere: the frozen sample outside the tip sphere now enters through its
