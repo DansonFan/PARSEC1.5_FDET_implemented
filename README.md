@@ -44,8 +44,9 @@ This version adds support for FDET-based AFM simulation workflows, including:
 - Checked on 2026-12-08 (Windows, gfortran 16.2): test_suite TierI/0d_H2 gives
   -2.2849117534 Ry; an H2 cluster, an h-BN slab and an fcc Cu cell give the same
   energies as the previous build (to the last digit at equal OpenMP thread
-  count). The Stampede3 build (Intel 2024.0) compiles; the rerun of the two Pu
-  runs that hung is queued, and its result will be added to entry 23.
+  count). On Stampede3 (Intel 2024.0) the two Pu runs that hung for 10 hours now
+  finish in 8-10 minutes, and a Pu run that finished with the old build gives the
+  same energy within 3e-8 Ry (the SCF criterion is 1e-6 Ry).
 
 ## Update 2026-12-07
 
