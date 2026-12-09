@@ -27,6 +27,26 @@ This version adds support for FDET-based AFM simulation workflows, including:
 - Slab-periodic FDET support with external point charges.
 - Stampede3-oriented build configuration updates.
 
+## Update 2026-12-08
+
+- Endless loop in the eigensolver (entry 23 in `parsec_1.5/SOURCE_CHANGES.md`):
+  when a vector is numerically in the span of the previous ones (or zero),
+  `orth_normal` and `dgks` replace it by a random vector and project again.
+  The random vector came from `random_Nvector`, which puts the same seed
+  (`rng_seed` + MPI rank) on every call, so the replacement was the same vector
+  each time and the projection failed forever. Two fcc Pu crystal runs hung for
+  10 hours in this loop, writing ~14 GB per MPI rank of "my_seed" lines into
+  the out.* files.
+- The retry paths now call a new routine `random_Nvector_next`, which draws the
+  next numbers of the running random stream (no re-seeding), so every retry gets
+  a different vector. The initial random vectors are unchanged, so every run that
+  never needs a retry gives the same result as before.
+- Checked on 2026-12-08 (Windows, gfortran 16.2): test_suite TierI/0d_H2 gives
+  -2.2849117534 Ry; an H2 cluster, an h-BN slab and an fcc Cu cell give the same
+  energies as the previous build (to the last digit at equal OpenMP thread
+  count). The Stampede3 build (Intel 2024.0) compiles; the rerun of the two Pu
+  runs that hung is queued, and its result will be added to entry 23.
+
 ## Update 2026-12-07
 
 - Cube files of skewed cells (entry 22 in `parsec_1.5/SOURCE_CHANGES.md`):
@@ -56,7 +76,7 @@ This version adds support for FDET-based AFM simulation workflows, including:
 The package is now the current development source (the tree behind the
 PARSEC-Edge desktop app and the Stampede3 build). Every change to the PARSEC 1.5
 source is documented, with the reason, what changed and the test result, in the
-new file `parsec_1.5/SOURCE_CHANGES.md` (entries 1-21; entry 22 on 2026-12-07). Main additions since
+new file `parsec_1.5/SOURCE_CHANGES.md` (entries 1-21; entry 22 on 2026-12-07, entry 23 on 2026-12-08). Main additions since
 2026-10-21:
 
 - Tip sphere: the frozen sample outside the tip sphere now enters through its
