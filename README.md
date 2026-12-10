@@ -27,6 +27,28 @@ This version adds support for FDET-based AFM simulation workflows, including:
 - Slab-periodic FDET support with external point charges.
 - Stampede3-oriented build configuration updates.
 
+## Update 2026-12-09
+
+- Crash, hang or silently wrong results with symmetry (entry 24 in
+  `parsec_1.5/SOURCE_CHANGES.md`). With `ignore_symmetry false` every
+  irreducible representation is diagonalized on its own, and PARSEC 1.5 gave
+  each representation only `states_num/nrep` states (at least 1) in the first
+  diagonalization. Small molecules (dimers, D2h) then got 1 or 2 states per
+  representation; `chebdav` raised its subspace above the size of the
+  wave-function array and wrote past its end. On Windows this crashed with
+  SIGSEGV, on Stampede3 (Intel MPI) the run hung with no output. Where no crash
+  happened, the density could miss occupied states of a representation without
+  any message (N2 with 8 states: -38.36 instead of -39.75 Ry).
+- Fix (`solvers/eigval.F90`, `solvers/chebdav.f90z`, `scf/newrho.F90`,
+  `scf/calcden.f90z`): the first diagonalization uses enough states per
+  representation (plus a buffer, and representations that are full are
+  diagonalized again), `chebdav` never uses more columns than its array has,
+  and the density sums over each representation's own states. Without symmetry
+  nothing changes.
+- Tests: N2, O2 (spin-polarized) and H2 dimers with symmetry now finish with 4,
+  8 and 16 MPI ranks (Windows and Stampede3) and agree with the same runs
+  without symmetry to 1e-9 Ry; earlier test cases are unchanged.
+
 ## Update 2026-12-08
 
 - Endless loop in the eigensolver (entry 23 in `parsec_1.5/SOURCE_CHANGES.md`):
