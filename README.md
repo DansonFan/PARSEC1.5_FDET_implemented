@@ -27,6 +27,34 @@ This version adds support for FDET-based AFM simulation workflows, including:
 - Slab-periodic FDET support with external point charges.
 - Stampede3-oriented build configuration updates.
 
+## Update 2026-12-11
+
+- Restart from an HDF5 file (`use_hdf5 true`, `restart_run true`, builds with
+  `-DUSE_HDF5`) with spin polarization (entry 25 in
+  `parsec_1.5/SOURCE_CHANGES.md`). The restart did not read the spin-down
+  potential and the two spin densities: HDF5 refused the read ("selection +
+  offset not within extent"), and each task group only read the potential of
+  its own spin. An O2 restart then started 12.6 Ry off and, depending on the
+  number of MPI ranks, converged slowly, stopped with an error, or hung.
+- Fix (`io/hdf5_restart_run.F90`): the Hartree potential, the SCF potential
+  and the density of both spins are read by every rank, each through the
+  dataspace of its own dataset. With one spin nothing changes.
+- Symmetry (`io/hdf5_wfnsave.F90`, `io/hdf5_restart_run.F90`): wave functions
+  in the HDF5 file are now written and read with each representation's own
+  number of states instead of `states_num/nrep`. This part of the code is only
+  used when wave functions are saved (`save_wfns = .true.` in
+  `hdf5_wfnsave.F90`; the source has `.false.`), so the note in the
+  2026-12-09 update about `use_hdf5` with symmetry no longer applies.
+- Tests on Stampede3 (N2, O2 triplet, H2O; symmetry on and off; `chebdav` and
+  `chebff`; 1 and 16 MPI ranks; restart from the final file and from the file
+  written after SCF step 4): no HDF5 error, and every restart reaches the
+  energy of the uninterrupted run within 1.1e-8 Ry.
+- Two things to know about restarts, not changed here. (1) The HDF5 file holds
+  no wave functions, so with `eigensolver chebff` (the default) a restart
+  needs about as many SCF steps as a new run; with `chebdav` it continues in a
+  few steps. (2) A cluster is recentred only in a new run, so give centred
+  coordinates when a cluster run is to be restarted.
+
 ## Update 2026-12-09
 
 - Crash, hang or silently wrong results with symmetry (entry 24 in
