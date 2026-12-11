@@ -54,6 +54,22 @@ This version adds support for FDET-based AFM simulation workflows, including:
   needs about as many SCF steps as a new run; with `chebdav` it continues in a
   few steps. (2) A cluster is recentred only in a new run, so give centred
   coordinates when a cluster run is to be restarted.
+- HDF5 restart files, only the newest two are kept (entry 26). Before, every
+  write made a new file `parsec_moveNNNNN_iterNNNNN.h5` and none was removed
+  (one file per SCF step with `save_intermediate_charge_density true`). Now a
+  file is written under a temporary name, gets its final name only after all
+  ranks have closed it without an HDF5 write error, and then the files older
+  than the newest `hdf5_keep_files` are removed. New input keyword
+  `hdf5_keep_files` (default 2, so a run killed during a write still has a
+  complete file; 0 keeps all files as before). PARSEC lists the files it
+  keeps in `parsec_restart_h5.list` and only removes files named there.
+- `restart_run true` no longer needs a copy named `restart.h5`: if that file
+  exists it is used as before, otherwise the newest kept file is taken.
+- Tests on Stampede3 (file counts with `hdf5_keep_files` 2, 1, 3, 0; restart
+  from the newest file; runs killed after 8, 11 and 14 s, two of them during
+  a write; a blocked write; BFGS relaxation over several atom moves): the
+  expected files are left in every case, and every restart reaches the
+  energy of the uninterrupted run within 1.4e-8 Ry.
 
 ## Update 2026-12-09
 
