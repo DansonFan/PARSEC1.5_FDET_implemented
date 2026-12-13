@@ -27,6 +27,28 @@ This version adds support for FDET-based AFM simulation workflows, including:
 - Slab-periodic FDET support with external point charges.
 - Stampede3-oriented build configuration updates.
 
+## Update 2026-12-13 (2)
+
+- Finite difference interpolation now also works with symmetry
+  (`ignore_symmetry false`, entry 30 in `parsec_1.5/SOURCE_CHANGES.md`). The
+  interpolation cells live on the full grid; each MPI rank gathers the values
+  it needs through the symmetry characters and one exchange per matrix-vector
+  product. PARSEC uses grid symmetry only for orthogonal cells, where the
+  symmetry operations permute the grid axes, so the result is exact.
+- Tests on Stampede3 (software tests): N2, F2 and O2 molecules, an N2 wire and
+  rock-salt MgO give the same energy with and without symmetry on the same grid
+  (to 1e-8 Ry, forces to 1e-6 Ry/bohr), with 1, 4 and 16 MPI ranks. A compiler
+  problem (Intel ifx 2024.0 at -O3 with AVX-512 lost a periodic index wrap in
+  one loop) was found and worked around on the way.
+- The spin-orbit projectors get the same interpolation (entry 31), and the
+  spinor code path is prepared. PARSEC 1.5 itself does not run spin-orbit
+  calculations at present (spinor runs stop in the input check, perturbative
+  spin-orbit stops in the Fermi-level search), so this part is untested.
+- Found on the way, not caused by FDI: without FDI, bulk runs with symmetry
+  and runs with the White-Bird functional (`wb`) and symmetry differ from the
+  same runs without symmetry (MgO 57 meV, F2 13 meV); keep
+  `ignore_symmetry true` for those until this is fixed.
+
 ## Update 2026-12-13
 
 - Finite difference interpolation of the local pseudopotential now also works
