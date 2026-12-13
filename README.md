@@ -27,6 +27,34 @@ This version adds support for FDET-based AFM simulation workflows, including:
 - Slab-periodic FDET support with external point charges.
 - Stampede3-oriented build configuration updates.
 
+## Update 2026-12-12
+
+- Finite difference interpolation (FDI) of the pseudopotential, after Roller,
+  Rappe, Kronik and Hellman, J. Chem. Theory Comput. 19, 3889 (2023)
+  (entries 27 and 28 in `parsec_1.5/SOURCE_CHANGES.md`). The orbitals are
+  interpolated (Lagrange polynomials along the grid axes) to sub-points of
+  each grid cell, where the pseudopotential is evaluated; this removes most
+  of the "egg-box" error, i.e. the change of the energy when atoms move
+  relative to the grid. Both the Kleinman-Bylander projectors
+  (`potential/nonloc.F90`) and the local pseudopotential (new
+  `potential/fdi_local.F90`, applied in `math/matvecMP.f90z`, forces in
+  `fdil_force`) are treated.
+- Input (off by default): `fdi_order 12` (interpolation order, even, up to
+  `expansion_order`), `fdi_points 2` (sub-points per grid spacing and
+  direction). Optional: `fdi_local false` (projectors only), `fdi_tensor true`
+  (tensor-product stencil for the projectors), `fdi_local_width` (width of
+  the erf split of the local potential, default 1.75 grid spacings). The
+  local part needs cluster boundary conditions and `ignore_symmetry true`;
+  spin-orbit is not supported.
+- Tests on Stampede3 (software tests): one O atom moved across a grid cell at
+  h = 0.2835 bohr: energy variation 186 meV without FDI, 2.1 meV with
+  `fdi_order 12`; forces agree with the energy derivative to 0.03 mRy/bohr
+  (`correlation_type wb`); 1, 4 and 16 MPI ranks give the same energy to
+  2e-10 Ry. O2, N2 and F2 bond curves at h = 0.30 bohr: without FDI the bond
+  lengths are off by up to 6 % and the frequencies by up to 130 % (grid
+  noise); with FDI they agree with h = 0.15 bohr results to about 0.2 % and a
+  few %, at 10-20 % extra cost per run.
+
 ## Update 2026-12-11
 
 - Restart from an HDF5 file (`use_hdf5 true`, `restart_run true`, builds with
