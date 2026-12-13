@@ -27,6 +27,27 @@ This version adds support for FDET-based AFM simulation workflows, including:
 - Slab-periodic FDET support with external point charges.
 - Stampede3-oriented build configuration updates.
 
+## Update 2026-12-13
+
+- Finite difference interpolation of the local pseudopotential now also works
+  for wires, slabs and bulk crystals, with k-points and with non-orthogonal
+  cells (entry 29 in `parsec_1.5/SOURCE_CHANGES.md`). For bulk, PARSEC builds
+  the ionic potential in reciprocal space; with FDI only the smooth long-range
+  part is kept there and the short-range part acts through the interpolation.
+  With k-points the interpolation weights carry the Bloch phases. Restrictions
+  left: `ignore_symmetry true`, no spin-orbit.
+- Tests on Stampede3 (software tests): a molecule moved across a grid cell in
+  a wire or slab cell gives the same energy variation as the same molecule as
+  a cluster (H2O: 215 meV without FDI, 3 meV with `fdi_order 12`); rock-salt
+  MgO moved rigidly: 71 meV without FDI, 20 meV with it (bulk PARSEC's local
+  potential is band limited already, so the gain is smaller); forces agree
+  with the energy derivative to 0.06 mRy/bohr with and without k-points;
+  4 and 16 MPI ranks give the same energy. With LDA the remaining variation of
+  an O atom is 0.3 meV (186 meV without FDI); with PBE it is about 2 meV, which
+  comes from the gradient terms on the grid, not from the pseudopotential.
+- F2 with FDI at h = 0.15, 0.20, 0.22 and 0.30 bohr: bond length within
+  0.03 % and frequency within about 2 % of each other.
+
 ## Update 2026-12-12
 
 - Finite difference interpolation (FDI) of the pseudopotential, after Roller,
