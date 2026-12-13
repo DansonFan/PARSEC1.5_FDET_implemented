@@ -27,6 +27,17 @@ This version adds support for FDET-based AFM simulation workflows, including:
 - Slab-periodic FDET support with external point charges.
 - Stampede3-oriented build configuration updates.
 
+## Update 2026-12-13 (4)
+
+- New pseudopotential format `martins_kb` (entry 36 in `parsec_1.5/SOURCE_CHANGES.md`):
+  several Kleinman-Bylander projectors per angular momentum, as in ONCVPSP files
+  (for example PseudoDojo). Until now PARSEC allowed one projector per l, which
+  makes accurate semicore files for the 3d metals impossible. A converter from
+  UPF is in the pseudopotential tools (`upf2kb.py`).
+- Check against ONCVPSP itself (software test): isolated Ne and Mg atoms give the
+  same total energy to 0.3 and 1 mRy, O eigenvalues agree to 0.05 mRy.
+  Crystal tests of the 3d metals with these files are running.
+
 ## Update 2026-12-13 (3)
 
 Bug fixes in PARSEC 1.5 itself (entries 32 to 35 in
