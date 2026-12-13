@@ -27,6 +27,36 @@ This version adds support for FDET-based AFM simulation workflows, including:
 - Slab-periodic FDET support with external point charges.
 - Stampede3-oriented build configuration updates.
 
+## Update 2026-12-13 (3)
+
+Bug fixes in PARSEC 1.5 itself (entries 32 to 35 in
+`parsec_1.5/SOURCE_CHANGES.md`). All checked on Stampede3 (software tests).
+
+- Bulk with symmetry (entry 32): g-vectors with a component at the Nyquist
+  limit got the phase of their mirror image when placed into the FFT box. Bulk
+  runs with symmetry now give the same energy as without (MgO: 57 meV apart
+  before, now equal to 1e-8 Ry).
+- White-Bird functional (`wb`) with symmetry (entry 33): the divergence in the
+  wb potential now transforms the vector field with the symmetry operations.
+  F2 with and without symmetry: equal energy and force (13 meV apart before).
+- Spin-orbit (entry 34): perturbative spin-orbit (`so_psp`) and spinor
+  calculations (`so_from_scratch`) run again. A missing d-channel gave NaN, the
+  spinor Hamiltonian used the old matrix-vector code, and the spin-orbit force
+  had the wrong sign, wrong gradients of the complex spherical harmonics and a
+  missing term. Bi2: the force now agrees with the finite difference of the
+  energy to 0.2 mRy/bohr (as without spin-orbit); FDI works with spin-orbit.
+  The perturbative result depends on `states_num` (its basis is the scalar
+  states, the top ones not converged); use `so_from_scratch` for energies and
+  forces.
+- White-Bird functional with spin polarization (entry 35): the gradient parts
+  of the potential were not the derivative of the energy for
+  `spin_polarization true` (and every spinor run). A closed-shell Bi2 was
+  12.5 mRy lower without spin polarization than with it, and its force was off
+  by 13 mRy/bohr. Now both give the same energy, and Bi2 and triplet O2 forces
+  agree with the energy to 0.2 mRy/bohr.
+- Note for force checks: `Etot` has no -TS term, so with partly filled levels
+  its finite difference is not the force; use a low `fermi_temp`.
+
 ## Update 2026-12-13 (2)
 
 - Finite difference interpolation now also works with symmetry
