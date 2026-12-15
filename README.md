@@ -27,6 +27,18 @@ This version adds support for FDET-based AFM simulation workflows, including:
 - Slab-periodic FDET support with external point charges.
 - Stampede3-oriented build configuration updates.
 
+## Update 2026-12-15 (2)
+
+- Periodic grids (entry 38): the final grid spacing is now never larger than
+  `grid_spacing`. PARSEC needs an even number of points per lattice vector and,
+  with symmetry, points that the fractional translations map onto points (for
+  diamond a multiple of 4); it used to take the allowed number whose spacing is
+  not smaller than requested, so the grid could only get coarser. Si diamond at
+  0.40 bohr had 16 points with symmetry and 18 without, which made the two runs
+  differ by 2 mRy; with the same number of points they agree to 0.03 mRy. Now
+  the spacing is the largest allowed one that is not larger than requested, and
+  parsec.out says so. Built on Stampede3, test runs queued.
+
 ## Update 2026-12-15
 
 - `martins_kb` pseudopotentials may now have up to 16 channels per atom type
