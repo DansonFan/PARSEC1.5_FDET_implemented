@@ -27,6 +27,16 @@ This version adds support for FDET-based AFM simulation workflows, including:
 - Slab-periodic FDET support with external point charges.
 - Stampede3-oriented build configuration updates.
 
+## Update 2026-12-15
+
+- `martins_kb` pseudopotentials may now have up to 16 channels per atom type
+  (entry 37 in `parsec_1.5/SOURCE_CHANGES.md`; was 8). PseudoDojo files with an
+  f channel have two projectors for each of s, p, d and f plus the local
+  channel, 9 channels in all, and stopped with "More than 4 pseudopot.
+  components" (Cs, La, Lu and the 5d metals Hf to Pt). The error message now
+  states the channel count and the limit. Built on Stampede3, the test runs of
+  these 10 elements are queued.
+
 ## Update 2026-12-13 (4)
 
 - New pseudopotential format `martins_kb` (entry 36 in `parsec_1.5/SOURCE_CHANGES.md`):
