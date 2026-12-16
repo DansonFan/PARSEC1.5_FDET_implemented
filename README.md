@@ -27,6 +27,23 @@ This version adds support for FDET-based AFM simulation workflows, including:
 - Slab-periodic FDET support with external point charges.
 - Stampede3-oriented build configuration updates.
 
+## Update 2026-12-16 (4)
+
+- Frozen sample orbitals with a slab sample (entry 43): the Pauli term from the
+  frozen sample orbitals (`fdet_projection`, PK form `fdet_projection_pk`)
+  now also reads the orbitals of a slab spot run (Gamma point only, real,
+  spin-unpolarized). They are mapped onto the tip sphere periodically, like
+  `pot.dat`. The tip sphere must fit in one cell (error 646 otherwise). New
+  keyword `fdet_projection_occ_min` (default 1e-6, as before): only sample
+  states with a larger occupation are projected out; use 0.5 for metal slabs
+  with an electron temperature.
+- Tested on Stampede3 (software test against full DFT): Cu(110)-(2x1)O with a
+  CO tip, 4 sites x 23 heights. With `fdet_projection_occ_min 0.5` the rms
+  error of the vertical force over 2.3-4.8 A is 0.12 nN (kinetic functional
+  pb: 0.22 nN), the attractive well is reproduced and the AR-O / AR-Cu force
+  order agrees with full DFT (pb has it reversed). With 1e-6 the partly
+  occupied Fermi-level states make the tip too repulsive (0.38 nN).
+
 ## Update 2026-12-16 (3)
 
 - Slab and wire ionic potential (entry 42): the local pseudopotential is made
