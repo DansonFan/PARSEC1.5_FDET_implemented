@@ -27,6 +27,19 @@ This version adds support for FDET-based AFM simulation workflows, including:
 - Slab-periodic FDET support with external point charges.
 - Stampede3-oriented build configuration updates.
 
+## Update 2026-12-16 (3)
+
+- Slab and wire ionic potential (entry 42): the local pseudopotential is made
+  short-ranged with a Gaussian charge, charge*erf(d/sigma)/d, with the limit
+  value used only for d == 0. An atom on a grid point is at d = 0 or, after
+  rounding, at d ~ 1e-15, and there `my_erf = 1 - my_erfc(x)` kept only one or
+  two digits, so the potential at that grid point was off by several percent
+  and the total energy by about 10 mRy (for a CO molecule, which of the two
+  values came out depended on the height). `my_erf` is now the intrinsic `erf`
+  and the limit is used below 1e-10 bohr. Clusters and bulk were not affected.
+  Tested on Stampede3: a CO moved by whole grid steps keeps its energy
+  (within 4e-5 Ry over 2 bohr, before: 10 mRy jumps); other runs unchanged.
+
 ## Update 2026-12-16 (2)
 
 - Slab FDET runs may again carry the sample ions as point charges (entry 41),
@@ -39,9 +52,9 @@ This version adds support for FDET-based AFM simulation workflows, including:
   periodic runs with point charges still stop. Tested on Stampede3: tip in the
   whole cell and tip in its own sphere give the same energy differences
   (heights and lateral steps) to 5e-6 Ry.
-- Note: in slab runs an atom exactly half-way between two z grid planes can
-  give one of two energies about 10 mRy apart (rounding); this is older than
-  these changes. Keep tip atoms off those exact positions.
+- Note: in slab and wire runs an atom sitting on a grid point (up to
+  rounding) could give one of two energies about 10 mRy apart; fixed in the
+  next update (entry 42).
 
 ## Update 2026-12-16
 
