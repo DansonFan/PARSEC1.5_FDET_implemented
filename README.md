@@ -27,6 +27,30 @@ This version adds support for FDET-based AFM simulation workflows, including:
 - Slab-periodic FDET support with external point charges.
 - Stampede3-oriented build configuration updates.
 
+## Update 2026-12-16
+
+- Grid spacing per direction (entry 39): new keywords `grid_spacing_x`,
+  `grid_spacing_y`, `grid_spacing_z` (default `grid_spacing`). Confined
+  (cluster) grids may now have different spacings in x, y and z (Hartree
+  boundary values per direction; symmetry is switched off for such clusters).
+  Periodic directions get the entry 38 rule per direction. The FDET tip sphere
+  works on such grids, so a slab HR-AFM run can use any rectangular cell with
+  x and y spacings and lateral steps of their own. Cluster `pot.dat` and
+  `parsec.dat` headers carry the y and z spacings after `rmax`; old files are
+  still read. Inputs without the new keywords behave as before.
+- FDET tip sphere on a slab spot (entry 40): the 2D-Ewald structure factor
+  array is now stored with 1-based indices. Intel ifx 2024.0 at -O2/-O3
+  miscompiled the old array (negative lower bounds in two dimensions): the
+  sample electron charge per cell came out about 0.07 instead of 10, so the
+  long-range energy E_long missed the electron sheet, which adds a large term
+  linear in the tip height. Builds with gfortran were not affected. If you
+  built an earlier version with ifx and ran slab-spot tip-sphere jobs, check
+  the line `FDET tip sphere: sample ion and electron charge per cell` in
+  parsec.out: for a neutral slab the two numbers must be equal. Tested on
+  Stampede3: electron charge 10.000 in all runs, both Ewald parameters give
+  the same E_long to 1e-10 Ry, and a rectangular cell gives the same tip
+  energies (to 2e-8 Ry) with x and y exchanged.
+
 ## Update 2026-12-15 (2)
 
 - Periodic grids (entry 38): the final grid spacing is now never larger than
@@ -37,7 +61,7 @@ This version adds support for FDET-based AFM simulation workflows, including:
   0.40 bohr had 16 points with symmetry and 18 without, which made the two runs
   differ by 2 mRy; with the same number of points they agree to 0.03 mRy. Now
   the spacing is the largest allowed one that is not larger than requested, and
-  parsec.out says so. Built on Stampede3, test runs queued.
+  parsec.out says so. Built and tested on Stampede3.
 
 ## Update 2026-12-15
 
