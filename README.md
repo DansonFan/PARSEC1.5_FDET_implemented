@@ -39,6 +39,11 @@ This version adds support for FDET-based AFM simulation workflows, including:
   and the limit is used below 1e-10 bohr. Clusters and bulk were not affected.
   Tested on Stampede3: a CO moved by whole grid steps keeps its energy
   (within 4e-5 Ry over 2 bohr, before: 10 mRy jumps); other runs unchanged.
+- Wire check: the Si2 wire of the test suite computed as a wire and as a bulk
+  supercell agrees to 0.07 mRy. The test-suite wire references (PARSEC 1.3.4
+  and 1.4) used grids shifted by half a step; PARSEC 1.5 uses no shift when
+  symmetry is off. With `grid_shift 0.5 0.5 0.5` they are reproduced to 0.8
+  and 0.03 mRy.
 
 ## Update 2026-12-16 (2)
 
