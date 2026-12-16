@@ -27,6 +27,22 @@ This version adds support for FDET-based AFM simulation workflows, including:
 - Slab-periodic FDET support with external point charges.
 - Stampede3-oriented build configuration updates.
 
+## Update 2026-12-16 (2)
+
+- Slab FDET runs may again carry the sample ions as point charges (entry 41),
+  so the tip can be computed in the whole slab cell (the PARSEC 1.4 way) as
+  well as in its own sphere. The slab point-charge Ewald sum had been carried
+  over, but the input check of PARSEC 1.5 stopped every periodic run with
+  `add_point_charges`. Now `boundary_conditions slab` with
+  `potential_field true` accepts point charges; they enter only the ion-ion
+  Ewald sum (the electrons feel the sample ions through `pot.dat`). Other
+  periodic runs with point charges still stop. Tested on Stampede3: tip in the
+  whole cell and tip in its own sphere give the same energy differences
+  (heights and lateral steps) to 5e-6 Ry.
+- Note: in slab runs an atom exactly half-way between two z grid planes can
+  give one of two energies about 10 mRy apart (rounding); this is older than
+  these changes. Keep tip atoms off those exact positions.
+
 ## Update 2026-12-16
 
 - Grid spacing per direction (entry 39): new keywords `grid_spacing_x`,
